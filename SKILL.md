@@ -59,6 +59,8 @@ DONE/DONE_WITH_CONCERNS/BLOCKED/NEEDS_CONTEXT;last,PLAN MODE EXCEPTION;--outcome
 
 ## Route first
 
+Disabled on this install (never invoke or suggest them): `/ship`, `/land-and-deploy`, `/pair-agent`, `/setup-browser-cookies`, `/setup-gbrain`, `/sync-gbrain`, `/setup-deploy`, `/captain`, `/canary`, `/ubicloud`, `/ios-qa`, `/ios-fix`, `/ios-design-review`, `/ios-clean`, `/ios-sync`, `/open-gstack-browser`.
+
 This is the gstack router. Its one job is to send the request to the right skill.
 
 **Fresh Capy machine (`load gstack` / first-time Capy Drive setup):** if `~/.capy/drive/*/skills/gstack/SKILL.md` is not installed yet, run `bash capy/bootstrap.sh` from this checkout (or `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git /tmp/gstack-bootstrap && bash /tmp/gstack-bootstrap/capy/bootstrap.sh`) to install the Capy skill into Drive, write a safe starter `AGENTS.md` loader, and verify `gstack: ok`.
@@ -124,18 +126,14 @@ whenever a routing rule below matches, subject to "When to invoke, and when not 
 - User asks about visual polish, design audit of a live site, "this looks off" → invoke `/design-review`
 - User asks to audit the live developer experience, time-to-hello-world → invoke `/devex-review`
 - User asks to run the checks, make the tests pass, "check my work" while building → invoke `/build-check`
-- User asks to ship, push, create a PR, "let's land this", "send it" → invoke `/gstack-ship` (deploying is `/land-and-deploy`, below)
 - User asks for a read-only ship queue, version queue, or landing status dashboard → invoke `/landing-report`
 - Explicit `/merge-queue` only (opt-in)
 - User asks to plan or run capped migration slices for a large rewrite → invoke `/port`
 - User asks to merge + deploy + verify as one flow → tell them to type `/land-and-deploy`; never merge or deploy by hand
 - User asks to rebase or revive an old PR, "modernize this PR", whether a stale PR is still worth landing → tell them to type `/modernize`
-- User asks to configure deployment for the project → invoke `/setup-deploy`
-- User asks to monitor prod after shipping, post-deploy checks → invoke `/canary`
 - User asks to update docs after shipping → invoke `/document-release`
 - User asks to write docs from scratch, generate documentation, "document this feature/module" → invoke `/document-generate`
 - User asks for a weekly retro, what did we ship, "how'd we do" → invoke `/retro`
-- User asks to run a crew of agents, coordinate lanes, build a merge train, call a slot, validate a READY block, write the crew digest, "set up a captain", "run the crew" → invoke `/captain`
 Generic “second opinion”, “outside review”, or “cross-model review” requests use `/codex` (namespaced: `/gstack-codex`). This selection follows the **claude harness**, independently of model configuration. Explicit provider requests take precedence: Codex means `/codex`; Claude Code means `/claude-code`. Never silently substitute another provider. If that provider is the current harness, report that no outside invocation ran and suggest the other wrapper only as a separate user choice. Wrapper availability: Claude Code installs only /codex; Codex installs only /claude-code; other harnesses install both. Repair stale installations with `setup --host claude`. There is no /claude compatibility alias.
 - User asks for safety mode, careful mode → invoke `/careful` or `/guard`
 - User asks to restrict edits to a directory → invoke `/freeze` or `/unfreeze`
@@ -145,21 +143,15 @@ Generic “second opinion”, “outside review”, or “cross-model review” 
 - User asks to make a PDF, document, publication → invoke `/make-pdf`
 - User asks to draw or generate a diagram, flowchart, architecture sketch, or Excalidraw file → invoke `/diagram`
 - User asks to pull data off a web page, "grab the table from", "extract the prices" → invoke `/scrape`
-- User asks to launch a real browser for QA, "open the browser" → invoke `/open-gstack-browser` (fallback browser; on Aside the tabs are already visible)
-- User asks to import cookies for authenticated testing → invoke `/setup-browser-cookies` (fallback browser; Aside already has the sessions)
-- User asks to share the browser with another agent, "pair OpenClaw/Codex with my browser" → invoke `/pair-agent` (fallback browser)
 - User asks to codify or save the last `/scrape` as a reusable skill → invoke `/skillify` (fallback browser)
 - User asks about page speed, web performance regression → invoke `/benchmark`; model or skill benchmarks → invoke `/benchmark-models`
 - User asks to plan, preregister, price or pilot a paid eval → invoke `/eval-plan`
-- User asks to run a suite, build or eval on Ubicloud → invoke `/ubicloud`
 - User asks to find, stop or rotate runaway agent threads, or for a token sweep → invoke `/runaway-stopper`
 - User asks what gstack has learned, "show learnings" → invoke `/learn`
 - User asks to tune question sensitivity, "stop asking me that" → invoke `/plan-tune`
 - User asks to mock external APIs, test webhooks, or build local service fakes → invoke `/digital-twin`
 - User asks why CI is slow, or to audit GitHub Actions speed, runner spend, cache, or concurrency → invoke `/ci-audit`
 - User asks what checks, workflows, hooks, rules, or instructions can be safely simplified or removed (ranked by cost, unique harm prevented, and rollback) → invoke `/complexity-killer`
-- User asks to set up, install, or connect gbrain → invoke `/setup-gbrain`
-- User asks to sync, refresh, or reindex the repo into gbrain → invoke `/sync-gbrain`
 - User asks for code quality dashboard, "health check" → invoke `/health`
 - Voice trigger "auto plan", "automatic review" → invoke `/autoplan`
 - Voice trigger "speed test", "check performance" → invoke `/benchmark`
@@ -169,14 +161,7 @@ Generic “second opinion”, “outside review”, or “cross-model review” 
 - Voice trigger "build the design", "code the mockup", "make it real" → invoke `/design-html`
 - Voice trigger "dx audit", "test the developer experience", "try the onboarding", "developer experience test" → invoke `/devex-review`
 - Voice trigger "upgrade the tools", "update the tools", "gee stack upgrade", "g stack upgrade" → invoke `/gstack-upgrade`
-- Voice trigger "clean the iOS debug bridge", "remove DebugBridge", "strip the gstack iOS instrumentation" → invoke `/ios-clean`
-- Voice trigger "review the iOS design", "audit the iPhone app's visuals", "design QA the iPhone app" → invoke `/ios-design-review`
-- Voice trigger "fix the iOS bug", "patch the iPhone app", "auto-fix the iOS issue" → invoke `/ios-fix`
-- Voice trigger "iOS quality check", "test the iPhone app", "test the iPad app", "run iOS QA" → invoke `/ios-qa`
-- Voice trigger "resync the iOS debug bridge", "regenerate iOS accessors", "update the gstack iOS instrumentation" → invoke `/ios-sync`
 - Voice trigger "make this a pdf", "make it a pdf", "export to pdf", "turn this into a pdf", "turn this markdown into a pdf", "generate a pdf", "make a pdf from", "pdf this markdown" → invoke `/make-pdf`
-- Voice trigger "show me the browser" → invoke `/open-gstack-browser`
-- Voice trigger "pair agent", "connect agent", "share my browser", "remote browser access" → invoke `/pair-agent`
 - Voice trigger "dx review", "developer experience review", "devex review", "devex audit", "API design review", "onboarding review" → invoke `/plan-devex-review`
 - Voice trigger "tech review", "technical review", "plan engineering review" → invoke `/plan-eng-review`
 - Voice trigger "quality check", "test the app", "run QA" → invoke `/qa`
